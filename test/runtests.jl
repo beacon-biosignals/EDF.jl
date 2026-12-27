@@ -7,6 +7,14 @@ include("set_up_tests.jl")
                   unbound_args=false)
 end
 
+@testset "Incomplete fixed header" begin
+    for n in (0, 7, 255)
+        @test_throws EOFError EDF.read(IOBuffer(fill(UInt8(' '), n)))
+    end
+    # With a complete fixed header, a malformed date is still a parse error.
+    @test_throws ArgumentError EDF.read(IOBuffer(fill(UInt8(' '), 256)))
+end
+
 @testset "Just Do It" begin
     # test EDF.read(::AbstractString)
     edf = EDF.read(joinpath(DATADIR, "test.edf"))

@@ -74,7 +74,13 @@ edf_unknown(field::AbstractString) = edf_unknown(identity, field)
 ##### header reading utilities
 #####
 
-function read_file_header(io::IO)
+function read_file_header(source::IO)
+    # Check the fixed header before parsing fields so a short read doesn't
+    # appear to be a malformed recording date.
+    header = Base.read(source, 256)
+    length(header) == 256 || throw(EOFError())
+    io = IOBuffer(header)
+
     version = strip(String(Base.read(io, 8)))
 
     patient_id_raw = strip(String(Base.read(io, 80)))
